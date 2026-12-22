@@ -169,11 +169,3 @@ The Interview Portal is suitable as a foundation for:
 - Centralised assessment result management.
 
 The exact assessment process, access rules, and data-handling practices should be configured according to the organisation's requirements.
-
-## Contributing
-
-For changes to the application, work from the development/source branch rather than editing generated production assets directly. Before proposing a change, document the affected feature, expected behaviour, and any database or Supabase changes required.
-
-## License
-
-No license is currently specified in this repository. Unless a license is added, reuse, modification, and redistribution are subject to the default copyright rules.
