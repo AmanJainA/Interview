@@ -1,63 +1,225 @@
-# Interview Portal (React + Supabase)
+# Interview Portal
 
-A user/admin assessment portal:
+A React-based candidate assessment and administration portal built with Supabase and PostgreSQL. The application supports candidate registration, timed multiple-choice assessments, question-bank administration, candidate activity visibility, and result reporting.
 
-- Users register, log in, see an About-the-company / Instructions dashboard, then take an
-  MCQ assessment one question at a time. Every answer is saved to the database the instant
-  it's picked, so a browser crash never loses progress. A countdown timer auto-submits when
-  time runs out. Once submitted, a user can never re-enter the assessment.
-- Admins log in to a dashboard with total users / attempted users / today's registrations,
-  a clickable score-distribution chart (0–69%, 70%, 80%, 90%, 100%), a recent-completions
-  list, and a full results table with a per-user answer breakdown.
+The project is maintained on the `main` branch, which contains the application source code, database schema, migrations, and development configuration. The production build is published separately through the `gh-pages` branch.
 
-## 1. Set up Supabase
+## Project at a Glance
 
-1. Create a project at supabase.com.
-2. Open the SQL editor and run `supabase/schema.sql` from this folder. It creates the
-   `interview` schema with `users`, `company_info`, `questions`, `assessment_attempts`,
-   `user_answers`, and all the row-level-security policies.
-3. In **Authentication → Settings**, turn off "Confirm email" while you're testing, or
-   registered users will need to click an email link before their profile row is created.
-4. Add at least one admin: register normally through the app, then in the SQL editor run:
-   ```sql
-   update interview.users set usertype = 'admin' where email = 'you@company.com';
-   ```
-5. Add some questions:
-   ```sql
-   insert into interview.questions
-     (assessment_type, question_text, option_a, option_b, option_c, option_d, correct_option, marks, sort_order)
-   values
-     ('general', 'What is 2 + 2?', '3', '4', '5', '6', 'B', 1, 1);
-   ```
-6. Edit the About / Instructions text shown to users:
-   ```sql
-   update interview.company_info set about = '...', instructions = '...' where id = 1;
-   ```
+| Area | What it provides |
+|---|---|
+| Candidate portal | Registration, login, company information, instructions, and assessment access |
+| Online assessment | Timed MCQ test, question navigation, saved responses, and automatic submission |
+| Administration | Candidate management, question bank, assessment settings, content management, and tracking |
+| Results | Candidate-wise scores, percentages, answer review, and reporting exports |
+| Backend | Supabase PostgreSQL database and application RPC functions |
+| Deployment | Vite production build published to GitHub Pages |
 
-## 2. Configure the app
+## Application Screenshots
 
-```bash
-cp .env.example .env
-# fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY from
-# Supabase → Project Settings → API
+Screenshots are planned for the following key screens. The repository currently has a screenshot capture guide, but verified application screenshots have not yet been added.
+
+| Screen | Screenshot |
+|---|---|
+| Candidate dashboard | To be added — `docs/screenshots/candidate-dashboard.png` |
+| Assessment screen | To be added — `docs/screenshots/assessment-screen.png` |
+| Admin dashboard | To be added — `docs/screenshots/admin-dashboard.png` |
+| Results page | To be added — `docs/screenshots/results-page.png` |
+
+See [Screenshot Capture Guide](docs/screenshots/README.md) for capture and privacy guidelines. Use sample data only; do not publish real candidate information.
+
+## Core Features
+
+### Candidate Portal
+
+- Candidate registration and login.
+- Candidate profile details, including stream, location, and registration-related information.
+- Company introduction and assessment instructions.
+- Timed MCQ assessment with four options per question.
+- Previous/next navigation and direct question navigation.
+- Responses saved to the database as candidates select answers.
+- Automatic submission when the configured timer expires.
+- Submission confirmation and attempt-status handling.
+
+### Assessment and Question Management
+
+- Centralised question bank with assessment-type grouping.
+- Create, edit, and delete MCQ questions.
+- Four answer options and a configured correct option.
+- Marks and question ordering.
+- CSV and Excel question import templates.
+- Assessment duration configuration.
+
+### Administration
+
+- Dashboard with candidate and assessment summaries.
+- Candidate/user management.
+- Question-bank and assessment settings management.
+- Company information and instructions management.
+- Candidate activity and online/offline status views.
+- Assessment attempt and result review.
+
+### Results and Reporting
+
+- Candidate-wise total questions, correct answers, score, percentage, and submission status.
+- Search and filtering of results.
+- Question-level review of selected and correct answers.
+- Export support for Excel, PDF, and DOCX where available in the interface.
+
+## Assessment Workflow
+
+1. A candidate registers and signs in.
+2. The candidate reviews company information and assessment instructions.
+3. The portal loads the configured question set and assessment duration.
+4. An assessment attempt is created or an existing in-progress attempt is resumed.
+5. Each selected answer is saved against the candidate's attempt.
+6. The candidate submits the assessment, or the timer triggers automatic submission.
+7. The application calculates the score and percentage and updates the attempt status.
+8. Administrators review results and relevant activity records.
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, JavaScript (ES modules) |
+| Build tool | Vite 5 |
+| UI framework | Bootstrap 5 |
+| Routing | React Router |
+| Charts | Chart.js and react-chartjs-2 |
+| Backend platform | Supabase |
+| Database | PostgreSQL (custom `interview` schema) |
+| Database access | Supabase JavaScript client and PostgreSQL RPC functions |
+| Hosting | GitHub Pages |
+
+Dependency ranges and scripts are maintained in [package.json](package.json) and [package-lock.json](package-lock.json).
+
+## Repository Structure
+
+```text
+Interview/
+├── docs/
+│   ├── DATABASE.md
+│   └── screenshots/
+│       └── README.md
+├── src/
+│   ├── components/       # Shared UI and activity components
+│   ├── context/          # Application authentication/session context
+│   ├── pages/
+│   │   ├── admin/        # Admin dashboard, results, users, tracking, settings
+│   │   └── user/         # Candidate dashboard and assessment workflow
+│   ├── App.jsx           # Application routes
+│   ├── main.jsx          # React entry point
+│   └── supabaseClient.js # Supabase client and interview-schema helpers
+├── supabase/
+│   ├── migrations/       # Versioned database changes
+│   └── schema.sql        # Base database schema and policies
+├── .env.example          # Required Vite environment variable names
+├── .gitignore
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js
 ```
 
-## 3. Run it
+The `main` branch is the development/source branch. The `gh-pages` branch is reserved for the generated production site; avoid editing compiled deployment assets directly.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js and npm.
+- A Supabase project.
+- Access to the repository's source branch.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/AmanJainA/Interview.git
+cd Interview
+```
+
+### 2. Install dependencies
 
 ```bash
 npm install
+```
+
+### 3. Configure environment variables
+
+Create a local environment file from the example:
+
+```bash
+cp .env.example .env
+```
+
+Set the following values in `.env` using your Supabase project settings:
+
+```env
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+```
+
+Do not commit your populated `.env` file. The repository includes `.gitignore` rules for local environment files.
+
+### 4. Configure Supabase
+
+1. Create a Supabase project.
+2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+3. Apply the SQL migrations in `supabase/migrations/` in chronological order.
+4. Add the `interview` schema to the Supabase Data API's exposed schemas.
+5. Verify that the deployed database includes every table, column, policy, and function used by the current application.
+
+**Important:** The checked-in base schema and current frontend are not fully aligned. The frontend references additional profile fields, assessment-duration fields, a `page_activity` table, and online/offline RPC functions that are not all defined in the checked-in SQL files. Review [Database Documentation](docs/DATABASE.md) and reconcile these gaps before setting up a fresh environment.
+
+### 5. Start the development server
+
+```bash
 npm run dev
 ```
 
-## Notes / things you'll likely want to change
+Vite will print the local development URL in the terminal.
 
-- **Assessment type & duration**: set in `src/pages/user/Assessment.jsx`
-  (`ASSESSMENT_TYPE`, `DURATION_MINUTES`). Add more assessment types by inserting questions
-  with a different `assessment_type` and pointing a second route/page at it.
-- **Passwords**: real passwords are handled by Supabase Auth (hashed, never touched by this
-  app's code) rather than stored in the `users` table — much safer than a plain password
-  column, and it still gives you every other field you asked for (name, email, stream,
-  location, usertype, created_date).
-- **Making someone admin**: there's no UI for this on purpose (self-service admin signup is
-  a security hole) — promote via the SQL editor as shown above, or build an internal-only
-  admin-management screen later.
+### 6. Create a production build
+
+```bash
+npm run build
+npm run preview
+```
+
+To publish the production build through the configured GitHub Pages workflow:
+
+```bash
+npm run deploy
+```
+
+The deploy script builds the application and publishes the generated `dist` directory to `gh-pages`. Confirm the deployment settings before publishing.
+
+## Database Documentation
+
+Database structure and workflow details are documented separately to keep the project README easy to navigate.
+
+- [Supabase tables and relationships](docs/DATABASE.md#2-entity-relationships)
+- [Table definitions and fields](docs/DATABASE.md#3-table-details)
+- [Database RPC functions](docs/DATABASE.md#4-database-functions-rpc)
+- [Candidate assessment workflow](docs/DATABASE.md#5-assessment-workflow)
+- [Local database setup](docs/DATABASE.md#6-local-supabase-setup)
+- [Security and deployment considerations](docs/DATABASE.md#7-security-and-deployment-considerations)
+
+## Security Notes
+
+The current application implements its own database-backed login flow and browser-side session handling; it does not use Supabase Auth for candidate identity. The SQL file also contains permissive Row Level Security policies. Frontend route protection alone is not database security.
+
+Do not use this setup with real candidate or confidential data until database access policies and privileged operations have been reviewed and restricted appropriately. See the [database security notes](docs/DATABASE.md#7-security-and-deployment-considerations).
+
+## Branch and Deployment Model
+
+| Branch | Responsibility |
+|---|---|
+| `main` | React source code, development configuration, database schema, migrations, and documentation |
+| `gh-pages` | Compiled static production build served by GitHub Pages |
+
+Make application and documentation changes on `main`. Publish to `gh-pages` only through the build/deployment process so the production branch remains aligned with the source.
+
+## Project Scope
+
+The portal provides a foundation for recruitment screening, internal evaluations, training assessments, and other structured MCQ-based workflows. Potential future enhancements include additional assessment formats, configurable assessment rounds, deeper performance analytics, role-specific administrative permissions, and stronger server-side assessment integrity controls.
